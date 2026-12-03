@@ -6,8 +6,7 @@ import az.onlinestore.product.Category;
 import az.onlinestore.product.CategoryRepository;
 import az.onlinestore.product.Product;
 import az.onlinestore.product.ProductRepository;
-import az.onlinestore.user.User;
-import az.onlinestore.user.UserRepository;
+import az.onlinestore.user.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -20,21 +19,24 @@ public class DataInitializer implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final UserService userService;
 
     public DataInitializer(UserRepository userRepository,
-                                  CategoryRepository categoryRepository,
-                                  ProductRepository productRepository,
-                                  OrderRepository orderRepository) {
+                           CategoryRepository categoryRepository,
+                           ProductRepository productRepository,
+                           OrderRepository orderRepository,
+                           UserService userService) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
+        this.userService = userService;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        User user = new User("Mehemmed", "Baloglanov", "mehemmedbaloglanov200@gmail.com");
-        userRepository.save(user);
+
+        UserResponse userResponse = userService.register("Nofel", "Ehmedov", "nofel.ehmedov@cybernet.az");
 
         Category category = new Category("Elektronika");
         categoryRepository.save(category);
@@ -52,11 +54,30 @@ public class DataInitializer implements CommandLineRunner {
                 category);
         productRepository.save(samsung);
 
+
+        User user = userRepository.findById(userResponse.id()).orElseThrow(
+                () -> new UserNotFoundException(userResponse.id()));
+
         Order order = new Order(user);
         order.addItem(5, iPhone);
         order.addItem(2, samsung);
         orderRepository.save(order);
 
         System.out.println(order.getTotalAmount());
+
+
+        // Test 1: eyni email ilə ikinci qeydiyyat
+        try {
+            userService.register("Nofel", "Ehmedov", "nofel.ehmedov@cybernet.az");
+        } catch (EmailAlreadyRegisteredException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Test 2: mövcud olmayan istifadəçi
+        try {
+            userService.getById(999L);
+        } catch (UserNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
