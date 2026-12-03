@@ -51,4 +51,16 @@ public class Product {
         this.stockQuantity = stockQuantity;
         this.category = category;
     }
+
+    public void decreaseStock(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
+        if (stockQuantity - quantity < 0) {
+            throw new InsufficientStockException(name, quantity, stockQuantity);
+        }
+
+        stockQuantity -= quantity;
+    }
 }
