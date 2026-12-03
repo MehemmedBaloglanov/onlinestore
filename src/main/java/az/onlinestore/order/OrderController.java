@@ -13,14 +13,14 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(@RequestBody CreateOrderRequest request){
-        OrderResponse orderResponse  = orderService.createOrder(request);
+    public ResponseEntity<OrderResponse> createOrder(@RequestBody CreateOrderRequest request) {
+        OrderResponse orderResponse = orderService.createOrder(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(orderResponse);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> getById(@PathVariable Long id){
+    public ResponseEntity<OrderResponse> getById(@PathVariable Long id) {
         OrderResponse order = orderService.getById(id);
         return ResponseEntity.ok(order);
     }
