@@ -41,13 +41,13 @@ public class DataInitializer implements CommandLineRunner {
 
         Product iPhone = new Product("iPhone 15 128GB",
                 "Apple smartfonu, 6.1 düym ekran, 128GB yaddaş",
-                BigDecimal.valueOf(2199.99),
+                new BigDecimal("2199.99"),
                 10, category);
         productRepository.save(iPhone);
 
         Product samsung = new Product("Samsung Galaxy S24",
                 "Samsung smartfonu, 6.2 düym ekran, 256GB yaddaş",
-                BigDecimal.valueOf(1899.50),
+                new BigDecimal("1899.50"),
                 15,
                 category);
         productRepository.save(samsung);
