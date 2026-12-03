@@ -1,7 +1,7 @@
 package az.onlinestore.user;
 
 public interface UserService {
-    UserResponse register(String firstName, String lastName, String email);
+    UserResponse register(RegisterUserRequest request);
 
     UserResponse getById(Long id);
 }

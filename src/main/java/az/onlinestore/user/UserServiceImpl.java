@@ -12,11 +12,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse register(String firstName, String lastName, String email) {
-        if (userRepository.existsByEmail(email)) {
-            throw new EmailAlreadyRegisteredException(email);
+    public UserResponse register(RegisterUserRequest request) {
+        if (userRepository.existsByEmail(request.email())) {
+            throw new EmailAlreadyRegisteredException(request.email());
         }
-        User user = new User(firstName, lastName, email);
+        User user = new User(request.firstName(), request.lastName(), request.email());
         User savedUser = userRepository.save(user);
         return mapToResponse(savedUser);
     }

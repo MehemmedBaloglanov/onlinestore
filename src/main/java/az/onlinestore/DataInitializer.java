@@ -30,7 +30,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        UserResponse userResponse = userService.register("Nofel", "Ehmedov", "nofel.ehmedov@cybernet.az");
+        UserResponse userResponse = userService.register(new RegisterUserRequest("Nofel", "Ehmedov", "nofelehmedov@gmail.com"));
 
         Category category = new Category("Elektronika");
         categoryRepository.save(category);
@@ -48,47 +48,14 @@ public class DataInitializer implements CommandLineRunner {
                 category);
         productRepository.save(samsung);
 
-        CreateOrderRequest request = new CreateOrderRequest(userResponse.id(), List.of(new OrderItemRequest(iPhone.getId(), 5),
-                new OrderItemRequest(samsung.getId(), 2)));
-
-        OrderResponse orderResponse = orderService.createOrder(request);
-        System.out.println(orderResponse.totalAmount());
-
-        // Test 4: rollback — Samsung kifayətdir, iPhone yox
-        CreateOrderRequest badRequest = new CreateOrderRequest(
+        CreateOrderRequest request = new CreateOrderRequest(
                 userResponse.id(),
                 List.of(
-                        new OrderItemRequest(samsung.getId(), 1),
-                        new OrderItemRequest(iPhone.getId(), 100)
+                        new OrderItemRequest(iPhone.getId(), 5),
+                        new OrderItemRequest(samsung.getId(), 2)
                 )
         );
 
-        try {
-            orderService.createOrder(badRequest);
-        } catch (InsufficientStockException e) {
-            System.out.println(e.getMessage());
-        }
-
-        Product samsungAfter = productRepository.findById(samsung.getId())
-                .orElseThrow(() -> new ProductNotFoundException(samsung.getId()));
-        System.out.println("Samsung stock after failed order: " + samsungAfter.getStockQuantity());
-
-        Product iPhoneAfter = productRepository.findById(iPhone.getId()).orElseThrow(() -> new ProductNotFoundException(iPhone.getId()));
-        System.out.println("iPhone stock after order: " + iPhoneAfter.getStockQuantity());
-
-
-        // Test 1: eyni email ilə ikinci qeydiyyat
-        try {
-            userService.register("Nofel", "Ehmedov", "nofel.ehmedov@cybernet.az");
-        } catch (EmailAlreadyRegisteredException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Test 2: mövcud olmayan istifadəçi
-        try {
-            userService.getById(999L);
-        } catch (UserNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
+        orderService.createOrder(request);
     }
 }
