@@ -1,36 +1,30 @@
 package az.onlinestore;
 
-import az.onlinestore.order.Order;
-import az.onlinestore.order.OrderRepository;
-import az.onlinestore.product.Category;
-import az.onlinestore.product.CategoryRepository;
-import az.onlinestore.product.Product;
-import az.onlinestore.product.ProductRepository;
+import az.onlinestore.order.*;
+import az.onlinestore.product.*;
 import az.onlinestore.user.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
 
-    private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
-    private final OrderRepository orderRepository;
     private final UserService userService;
+    private final OrderService orderService;
 
-    public DataInitializer(UserRepository userRepository,
-                           CategoryRepository categoryRepository,
+    public DataInitializer(CategoryRepository categoryRepository,
                            ProductRepository productRepository,
-                           OrderRepository orderRepository,
-                           UserService userService) {
-        this.userRepository = userRepository;
+                           UserService userService,
+                           OrderService orderService) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
-        this.orderRepository = orderRepository;
         this.userService = userService;
+        this.orderService = orderService;
     }
 
     @Override
@@ -54,16 +48,33 @@ public class DataInitializer implements CommandLineRunner {
                 category);
         productRepository.save(samsung);
 
+        CreateOrderRequest request = new CreateOrderRequest(userResponse.id(), List.of(new OrderItemRequest(iPhone.getId(), 5),
+                new OrderItemRequest(samsung.getId(), 2)));
 
-        User user = userRepository.findById(userResponse.id()).orElseThrow(
-                () -> new UserNotFoundException(userResponse.id()));
+        OrderResponse orderResponse = orderService.createOrder(request);
+        System.out.println(orderResponse.totalAmount());
 
-        Order order = new Order(user);
-        order.addItem(5, iPhone);
-        order.addItem(2, samsung);
-        orderRepository.save(order);
+        // Test 4: rollback — Samsung kifayətdir, iPhone yox
+        CreateOrderRequest badRequest = new CreateOrderRequest(
+                userResponse.id(),
+                List.of(
+                        new OrderItemRequest(samsung.getId(), 1),
+                        new OrderItemRequest(iPhone.getId(), 100)
+                )
+        );
 
-        System.out.println(order.getTotalAmount());
+        try {
+            orderService.createOrder(badRequest);
+        } catch (InsufficientStockException e) {
+            System.out.println(e.getMessage());
+        }
+
+        Product samsungAfter = productRepository.findById(samsung.getId())
+                .orElseThrow(() -> new ProductNotFoundException(samsung.getId()));
+        System.out.println("Samsung stock after failed order: " + samsungAfter.getStockQuantity());
+
+        Product iPhoneAfter = productRepository.findById(iPhone.getId()).orElseThrow(() -> new ProductNotFoundException(iPhone.getId()));
+        System.out.println("iPhone stock after order: " + iPhoneAfter.getStockQuantity());
 
 
         // Test 1: eyni email ilə ikinci qeydiyyat

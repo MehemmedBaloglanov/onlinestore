@@ -24,6 +24,9 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
+        if(request.items() == null || request.items().isEmpty()){
+            throw new IllegalArgumentException("Order must contain at least one item");
+        }
         User user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new UserNotFoundException(request.userId()));
         Order order = new Order(user);
