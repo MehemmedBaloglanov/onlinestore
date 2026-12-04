@@ -13,7 +13,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserResponse register(RegisterUserRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        if (userRepository.existsByEmailIgnoreCase(request.email())) {
             throw new EmailAlreadyRegisteredException(request.email());
         }
         User user = new User(request.firstName(), request.lastName(), request.email());
