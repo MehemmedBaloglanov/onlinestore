@@ -1,6 +1,8 @@
 package az.onlinestore.user;
 
-public class EmailAlreadyRegisteredException extends RuntimeException {
+import az.onlinestore.common.ConflictException;
+
+public class EmailAlreadyRegisteredException extends ConflictException {
     public EmailAlreadyRegisteredException(String email) {
         super(email + " already registered!");
     }

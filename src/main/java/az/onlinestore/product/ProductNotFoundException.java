@@ -1,6 +1,8 @@
 package az.onlinestore.product;
 
-public class ProductNotFoundException extends RuntimeException {
+import az.onlinestore.common.NotFoundException;
+
+public class ProductNotFoundException extends NotFoundException {
     public ProductNotFoundException(Long id) {
         super("Product not found with id: " + id);
     }
