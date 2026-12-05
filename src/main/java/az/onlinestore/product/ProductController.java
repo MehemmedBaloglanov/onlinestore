@@ -1,5 +1,6 @@
 package az.onlinestore.product;
 
+import az.onlinestore.common.PageResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -28,7 +29,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> getAll(@ParameterObject Pageable pageable) {
-        return ResponseEntity.ok(productService.getAll(pageable));
+    public ResponseEntity<PageResponse<ProductResponse>> getAll(@ParameterObject Pageable pageable) {
+        return ResponseEntity.ok(PageResponse.from(productService.getAll(pageable)));
     }
 }
