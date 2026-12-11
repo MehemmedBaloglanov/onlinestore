@@ -51,6 +51,9 @@ public class Order {
     }
 
     public void addItem(int quantity, Product product) {
+        if (status != OrderStatus.CREATED) {
+            throw new OrderNotModifiableException(status);
+        }
         OrderItem item = new OrderItem(quantity, product);
         item.assignToOrder(this);
         items.add(item);
@@ -65,4 +68,29 @@ public class Order {
     public List<OrderItem> getItems() {
         return Collections.unmodifiableList(items);
     }
+
+    private void changeStatus(OrderStatus newStatus) {
+        if (!this.status.canTransitionTo(newStatus)) {
+            throw new InvalidOrderStatusTransitionException(status, newStatus);
+        }
+        this.status = newStatus;
+    }
+
+    public void pay() {
+        changeStatus(OrderStatus.PAID);
+    }
+
+    public void ship() {
+        changeStatus(OrderStatus.SHIPPED);
+    }
+
+    public void deliver() {
+        changeStatus(OrderStatus.DELIVERED);
+    }
+
+    public void cancel() {
+        changeStatus(OrderStatus.CANCELLED);
+    }
+
+
 }
