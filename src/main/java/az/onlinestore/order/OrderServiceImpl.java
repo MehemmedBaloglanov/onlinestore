@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
-        if(request.items() == null || request.items().isEmpty()){
+        if (request.items() == null || request.items().isEmpty()) {
             throw new IllegalArgumentException("Order must contain at least one item");
         }
         User user = userRepository.findById(request.userId())
@@ -45,10 +46,52 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public OrderResponse getById(Long id) {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new OrderNotFoundException(id));
+        Order order = findOrder(id);
+        return mapToResponse(order);
+    }
+
+
+    @Override
+    @Transactional
+    public OrderResponse pay(Long id) {
+        Order order = findOrder(id);
+        order.pay();
+        return mapToResponse(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse ship(Long id) {
+        Order order = findOrder(id);
+        order.ship();
+        return mapToResponse(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse deliver(Long id) {
+        Order order = findOrder(id);
+        order.deliver();
+        return mapToResponse(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse cancel(Long id) {
+        Order order = findOrder(id);
+        order.cancel();
+
+        for (OrderItem orderItem : order.getItems()) {
+            orderItem.getProduct().increaseStock(orderItem.getQuantity());
+        }
 
         return mapToResponse(order);
+    }
+
+
+    private Order findOrder(Long id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
     }
 
     private OrderItemResponse mapToItemResponse(OrderItem item) {

@@ -25,4 +25,24 @@ public class OrderController {
         OrderResponse order = orderService.getById(id);
         return ResponseEntity.ok(order);
     }
+
+    @PostMapping("/{id}/pay")
+    public ResponseEntity<OrderResponse> pay(@PathVariable Long id){
+        return ResponseEntity.ok(orderService.pay(id));
+    }
+
+    @PostMapping("/{id}/ship")
+    public ResponseEntity<OrderResponse> ship(@PathVariable Long id){
+        return ResponseEntity.ok(orderService.ship(id));
+    }
+
+    @PostMapping("/{id}/deliver")
+    public ResponseEntity<OrderResponse> deliver(@PathVariable Long id){
+        return ResponseEntity.ok(orderService.deliver(id));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponse> cancel(@PathVariable Long id){
+        return ResponseEntity.ok(orderService.cancel(id));
+    }
 }
