@@ -7,11 +7,12 @@ import az.onlinestore.user.User;
 import az.onlinestore.user.UserNotFoundException;
 import az.onlinestore.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +42,16 @@ public class OrderServiceImpl implements OrderService {
         }
         Order savedOrder = orderRepository.save(order);
         return mapToResponse(savedOrder);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getByUserId(Long userId, Pageable pageable) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+        return orderRepository.findByUserId(userId, pageable)
+                .map(this::mapToResponse);
     }
 
     @Override

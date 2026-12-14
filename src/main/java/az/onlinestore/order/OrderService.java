@@ -1,8 +1,13 @@
 package az.onlinestore.order;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface OrderService {
 
     OrderResponse createOrder(CreateOrderRequest request);
+
+    Page<OrderResponse> getByUserId(Long userId, Pageable pageable);
 
     OrderResponse getById(Long id);
 
