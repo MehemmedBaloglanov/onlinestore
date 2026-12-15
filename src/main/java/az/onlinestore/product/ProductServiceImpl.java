@@ -17,8 +17,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse create(CreateProductRequest request) {
-        Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new CategoryNotFoundException(request.categoryId()));
+        Category category = findCategory(request.categoryId());
 
         Product product = new Product(
                 request.name(),
@@ -36,8 +35,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public ProductResponse getById(Long id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = findProduct(id);
         return mapToResponse(product);
     }
 
@@ -46,6 +44,26 @@ public class ProductServiceImpl implements ProductService {
     public Page<ProductResponse> getAll(Pageable pageable) {
         return productRepository.findAll(pageable)
                 .map(this::mapToResponse);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse update(Long id, UpdateProductRequest request) {
+        Product product = findProduct(id);
+
+        Category category = findCategory(request.categoryId());
+
+        product.updateDetails(request.name(), request.description(), request.price(), category);
+
+        return mapToResponse(product);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse restock(Long id, RestockRequest request) {
+        Product product = findProduct(id);
+        product.increaseStock(request.quantity());
+        return mapToResponse(product);
     }
 
     private ProductResponse mapToResponse(Product product) {
@@ -58,5 +76,15 @@ public class ProductServiceImpl implements ProductService {
                 product.getCategory().getId(),
                 product.getCategory().getName()
         );
+    }
+
+    private Product findProduct(Long id){
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+    }
+
+    private Category findCategory(Long id){
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
     }
 }

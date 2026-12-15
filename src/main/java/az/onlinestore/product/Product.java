@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -45,11 +46,11 @@ public class Product {
     private Category category;
 
     public Product(String name, String description, BigDecimal price, int stockQuantity, Category category) {
-        this.name = name;
+        this.name = validateName(name);
         this.description = description;
-        this.price = price;
-        this.stockQuantity = stockQuantity;
-        this.category = category;
+        this.price = validatePrice(price);
+        this.stockQuantity = validateStockQuantity(stockQuantity);
+        this.category = Objects.requireNonNull(category, "Category must not be null");
     }
 
     public void decreaseStock(int quantity) {
@@ -71,4 +72,34 @@ public class Product {
 
         stockQuantity += quantity;
     }
+
+    public void updateDetails(String name, String description, BigDecimal price, Category category) {
+        this.name = validateName(name);
+        this.description = description;
+        this.price = validatePrice(price);
+        this.category = Objects.requireNonNull(category, "Category must not be null");
+    }
+
+    private BigDecimal validatePrice(BigDecimal price) {
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Price must be greater than zero");
+        }
+        return price;
+    }
+
+    private String validateName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be blank");
+        }
+        return name;
+    }
+
+    private int validateStockQuantity(int stockQuantity) {
+        if (stockQuantity < 0) {
+            throw new IllegalArgumentException("Stock quantity cannot be negative");
+        }
+        return stockQuantity;
+    }
+
+
 }

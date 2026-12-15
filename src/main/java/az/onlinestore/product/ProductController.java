@@ -32,4 +32,16 @@ public class ProductController {
     public ResponseEntity<PageResponse<ProductResponse>> getAll(@ParameterObject Pageable pageable) {
         return ResponseEntity.ok(PageResponse.from(productService.getAll(pageable)));
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponse> update(@PathVariable Long id,
+                                                  @RequestBody @Valid UpdateProductRequest request) {
+        return ResponseEntity.ok(productService.update(id, request));
+    }
+
+    @PostMapping("/{id}/restock")
+    public ResponseEntity<ProductResponse> restock(@PathVariable Long id,
+                                                   @RequestBody @Valid RestockRequest request) {
+        return ResponseEntity.ok(productService.restock(id, request));
+    }
 }

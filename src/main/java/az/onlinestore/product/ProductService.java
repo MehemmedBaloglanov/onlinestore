@@ -10,4 +10,8 @@ public interface ProductService {
     ProductResponse getById(Long id);
 
     Page<ProductResponse> getAll(Pageable pageable);
+
+    ProductResponse update(Long id, UpdateProductRequest request);
+
+    ProductResponse restock(Long id, RestockRequest request);
 }
