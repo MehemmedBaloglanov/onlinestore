@@ -14,4 +14,6 @@ public interface ProductService {
     ProductResponse update(Long id, UpdateProductRequest request);
 
     ProductResponse restock(Long id, RestockRequest request);
+
+    void delete(Long id);
 }

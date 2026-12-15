@@ -42,7 +42,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public Page<ProductResponse> getAll(Pageable pageable) {
-        return productRepository.findAll(pageable)
+        return productRepository.findByActiveTrue(pageable)
                 .map(this::mapToResponse);
     }
 
@@ -66,6 +66,14 @@ public class ProductServiceImpl implements ProductService {
         return mapToResponse(product);
     }
 
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        product.deactivate();
+    }
+
     private ProductResponse mapToResponse(Product product) {
         return new ProductResponse(
                 product.getId(),
@@ -78,12 +86,12 @@ public class ProductServiceImpl implements ProductService {
         );
     }
 
-    private Product findProduct(Long id){
-        return productRepository.findById(id)
+    private Product findProduct(Long id) {
+        return productRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
-    private Category findCategory(Long id){
+    private Category findCategory(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
     }

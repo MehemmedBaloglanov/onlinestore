@@ -44,4 +44,10 @@ public class ProductController {
                                                    @RequestBody @Valid RestockRequest request) {
         return ResponseEntity.ok(productService.restock(id, request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        productService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

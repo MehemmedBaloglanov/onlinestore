@@ -41,6 +41,9 @@ public class Product {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    private boolean active;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
@@ -50,10 +53,15 @@ public class Product {
         this.description = description;
         this.price = validatePrice(price);
         this.stockQuantity = validateStockQuantity(stockQuantity);
+        this.active = true;
         this.category = Objects.requireNonNull(category, "Category must not be null");
     }
 
     public void decreaseStock(int quantity) {
+        if (!this.active) {
+            throw new ProductNotAvailableException(name);
+        }
+
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than zero");
         }
@@ -78,6 +86,10 @@ public class Product {
         this.description = description;
         this.price = validatePrice(price);
         this.category = Objects.requireNonNull(category, "Category must not be null");
+    }
+
+    public void deactivate() {
+        active = false;
     }
 
     private BigDecimal validatePrice(BigDecimal price) {
