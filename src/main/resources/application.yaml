@@ -1,11 +1,13 @@
 spring:
   application:
     name: online-store
-  h2:
-    console:
-      enabled: true
   datasource:
-    url: jdbc:h2:mem:onlinestore
+    url: jdbc:postgresql://localhost:5432/onlinestore
+    username: mehemmed
+    password: mehemmed123
+
   jpa:
     show-sql: true
     open-in-view: false
+    hibernate:
+      ddl-auto: update

@@ -3,6 +3,7 @@ package az.onlinestore;
 import az.onlinestore.order.*;
 import az.onlinestore.product.*;
 import az.onlinestore.user.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Component
+@Slf4j
 public class DataInitializer implements CommandLineRunner {
 
     private final CategoryRepository categoryRepository;
@@ -30,6 +32,10 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+        if (productRepository.count() > 0) {
+            log.info("Seed data already exists, skipping");
+            return;
+        }
         UserResponse userResponse = userService.register(new RegisterUserRequest("Nofel", "Ehmedov", "nofelehmedov@gmail.com"));
 
         Category category = new Category("Elektronika");
