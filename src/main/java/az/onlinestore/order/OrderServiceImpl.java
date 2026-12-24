@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -97,6 +98,14 @@ public class OrderServiceImpl implements OrderService {
         }
 
         return mapToResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Long> findExpiredOrderIds(LocalDateTime createdBefore) {
+        return orderRepository.findByStatusAndCreatedAtBefore(OrderStatus.CREATED, createdBefore)
+                .stream()
+                .map(Order::getId).toList();
     }
 
 

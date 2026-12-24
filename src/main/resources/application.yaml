@@ -10,3 +10,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+app:
+  order:
+    payment-timeout: 30m
