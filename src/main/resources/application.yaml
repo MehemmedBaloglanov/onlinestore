@@ -2,12 +2,11 @@ spring:
   application:
     name: online-store
   datasource:
-    url: jdbc:postgresql://localhost:5432/onlinestore
-    username: mehemmed
-    password: mehemmed123
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
-    show-sql: true
     open-in-view: false
     hibernate:
       ddl-auto: validate

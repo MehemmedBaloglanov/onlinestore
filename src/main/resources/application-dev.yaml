@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/onlinestore
+    username: mehemmed
+    password: mehemmed123
+    
+  jpa:
+    show-sql: true
