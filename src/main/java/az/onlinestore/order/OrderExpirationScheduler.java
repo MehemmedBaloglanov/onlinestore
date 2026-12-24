@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
-public class OrderExpirationSchedular {
+public class OrderExpirationScheduler {
 
     @Scheduled(fixedDelay = 10000)
     void cancelExpiredOrders() {
