@@ -25,7 +25,9 @@ public class OrderExpirationScheduler {
     void cancelExpiredOrders() {
         LocalDateTime createdBefore = LocalDateTime.now().minus(paymentTimeout);
         List<Long> expiredOrderIds = orderService.findExpiredOrderIds(createdBefore);
-        log.info("Found {} expired unpaid orders", expiredOrderIds.size());
+        if (!expiredOrderIds.isEmpty()) {
+            log.info("Found {} expired unpaid orders", expiredOrderIds.size());
+        }
         for (Long orderId : expiredOrderIds) {
             try {
                 orderService.cancel(orderId);
