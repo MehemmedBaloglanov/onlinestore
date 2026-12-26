@@ -12,6 +12,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
@@ -79,6 +80,14 @@ public class GlobalExceptionHandler {
         log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
         String message = "The request conflicts with existing data.";
         return createErrorResponseMessage(message, HttpStatus.CONFLICT, request);
+    }
+
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex,
+                                                                        HttpServletRequest request){
+        String message = "Endpoint not found";
+        return createErrorResponseMessage(message,HttpStatus.NOT_FOUND,request);
     }
 
     @ExceptionHandler(Exception.class)
