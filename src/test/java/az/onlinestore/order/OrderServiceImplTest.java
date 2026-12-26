@@ -65,4 +65,20 @@ class OrderServiceImplTest {
         assertThatThrownBy(()->orderService.createOrder(createOrderRequest)).isInstanceOf(InsufficientStockException.class);
         verify(orderRepository,never()).save(any());
     }
+
+    @Test
+    void createOrder_shouldDecreaseStock_whenStockIsAvailable(){
+        Category category = new Category("Geyim");
+        Product product = new Product("Kişi köynəyi", "Pambıq, ağ rəng, M ölçü", new BigDecimal("49.90"), 5, category);
+        User user = new User("Mehemmed", "Baloglanov", "mehemmedbaloglanov199@gmail.com");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+        when(orderRepository.save(any())).thenAnswer(call->call.getArgument(0));
+        OrderItemRequest orderItemRequest = new OrderItemRequest(1L,2);
+        CreateOrderRequest createOrderRequest = new CreateOrderRequest(1L,List.of(orderItemRequest));
+        OrderResponse response = orderService.createOrder(createOrderRequest);
+        assertThat(product.getStockQuantity()).isEqualTo(3);
+        assertThat(response.status()).isEqualTo(OrderStatus.CREATED);
+        assertThat(response.totalAmount()).isEqualByComparingTo("99.80");
+    }
 }
