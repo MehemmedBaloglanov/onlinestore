@@ -1,21 +1,22 @@
 package az.onlinestore.order;
 
+import az.onlinestore.TestcontainersConfiguration;
 import az.onlinestore.user.User;
 import az.onlinestore.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import static org.assertj.core.api.Assertions.assertThat;
-
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Testcontainers
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Import(TestcontainersConfiguration.class)
 @DataJpaTest
 class OrderRepositoryTest {
 
