@@ -26,23 +26,23 @@ class OrderControllerTest {
     private OrderService orderService;
 
     @Test
-    void getById_shouldReturn404_whenOrderDoesNotExist(){
+    void getById_shouldReturn404_whenOrderDoesNotExist() {
         when(orderService.getById(999L)).thenThrow(OrderNotFoundException.class);
         assertThat(mvc.get().uri("/api/orders/999")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
-    void getById_shouldReturn400_whenIdIsNotANumber(){
+    void getById_shouldReturn400_whenIdIsNotANumber() {
         assertThat(mvc.get().uri("/api/orders/abc")).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test
-    void unknownUrl_shouldReturn404(){
+    void unknownUrl_shouldReturn404() {
         assertThat(mvc.get().uri("/api/salam")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
-    void createOrder_shouldReturn400_whenItemsAreEmpty(){
+    void createOrder_shouldReturn400_whenItemsAreEmpty() {
         assertThat(mvc.post().uri("/api/orders")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -55,7 +55,7 @@ class OrderControllerTest {
     }
 
     @Test
-    void createOrder_shouldReturn201_whenRequestIsValid(){
+    void createOrder_shouldReturn201_whenRequestIsValid() {
 
         OrderResponse response = new OrderResponse(
                 1L,
@@ -77,5 +77,10 @@ class OrderControllerTest {
                          }
                         """))
                 .hasStatus(HttpStatus.CREATED);
+    }
+
+    @Test
+    void delete_shouldReturn405_whenMethodIsNotSupported() {
+        assertThat(mvc.delete().uri("/api/orders/1")).hasStatus(HttpStatus.METHOD_NOT_ALLOWED);
     }
 }
